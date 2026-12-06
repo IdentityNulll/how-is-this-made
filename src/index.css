@@ -33,7 +33,6 @@
 }
 
 html {
-  overflow-x: clip;
   background: var(--color-ink);
   scroll-behavior: smooth;
 }
@@ -44,7 +43,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip (not hidden): stops sideways overflow without creating a scroll
+     container, so position: sticky keeps working against the viewport. */
+  overflow-x: clip;
 }
 
 ::selection {

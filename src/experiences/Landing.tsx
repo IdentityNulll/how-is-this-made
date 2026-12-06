@@ -308,7 +308,14 @@ function Descent() {
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true },
       });
     }, root);
-    return () => ctx.revert();
+    // Web fonts change the height of everything above this section; re-measure once they're in,
+    // otherwise the active layer drifts away from the scroll position.
+    let alive = true;
+    document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
+    return () => {
+      alive = false;
+      ctx.revert();
+    };
   }, []);
 
   const layer = stackLayers[active];
@@ -331,17 +338,17 @@ function Descent() {
           <div className="label mb-6 text-paper/60">From zero to software — scroll down the stack · {active + 1} / {stackLayers.length}</div>
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_380px]">
             {/* titles: active one big, neighbours small ghosts above and below */}
-            <div className="relative h-[46svh] min-h-[300px]">
+            <div className="relative h-[34svh] min-h-[240px] lg:h-[46svh]">
               {stackLayers.map((l, i) => {
                 const d = i - active;
-                const far = Math.abs(d) > 3;
+                const far = Math.abs(d) > 2;
                 const y = d === 0 ? 0 : d > 0 ? 70 + d * 44 : -30 + d * 44;
                 return (
                   <motion.div
                     key={l.n}
                     className="absolute left-0 right-0 top-1/2"
                     initial={false}
-                    animate={{ y, opacity: d === 0 ? 1 : far ? 0 : 0.42 - Math.abs(d) * 0.1, scale: d === 0 ? 1 : 0.34 }}
+                    animate={{ y, opacity: d === 0 ? 1 : far ? 0 : 0.45 - Math.abs(d) * 0.12, scale: d === 0 ? 1 : 0.34 }}
                     transition={{ type: "spring", stiffness: 140, damping: 22 }}
                     style={{ originX: 0, originY: 0 }}
                     aria-hidden={d !== 0}
